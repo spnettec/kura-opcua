@@ -241,8 +241,11 @@ public class ConnectionManager {
         try {
             keyStoreLoader = Optional.of(new KeyStoreLoader(options.getKeyStorePath(), options.getKeystoreType(),
                     options.getKeystorePassword(), options.getKeystoreClientAlias(),
-                    options.isServerAuthenticationEnabled()));
+                    options.isServerAuthenticationEnabled(), options.getServerCrlPath()));
         } catch (final Exception e) {
+            if (options.isServerAuthenticationEnabled() || !options.getServerCrlPath().isEmpty()) {
+                return CompletableFuture.failedFuture(e);
+            }
             logger.warn("Failed to load certificates");
             logger.debug("Failed to load certificates", e);
             keyStoreLoader = Optional.empty();

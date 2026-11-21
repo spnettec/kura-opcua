@@ -168,10 +168,19 @@ final class OpcUaOptions {
     }
 
     boolean acceptsMessageSecurityMode(final MessageSecurityMode mode) {
+        if (!getServerCrlPath().isEmpty() && mode != MessageSecurityMode.Sign
+                && mode != MessageSecurityMode.SignAndEncrypt) {
+            return false;
+        }
         final Object configured = this.properties.get("message.security.mode");
         return configured == null || "Auto".equals(configured)
                 || (mode == MessageSecurityMode.Sign || mode == MessageSecurityMode.SignAndEncrypt)
                         && mode.name().equals(configured);
+    }
+
+    String getServerCrlPath() {
+        final Object path = this.properties.get("server.crl.path");
+        return path == null ? "" : path.toString().trim();
     }
 
     String getKeyStorePath() {

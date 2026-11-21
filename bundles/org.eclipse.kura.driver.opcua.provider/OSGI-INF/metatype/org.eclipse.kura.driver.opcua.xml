@@ -169,6 +169,9 @@
 			default="false"
 			description="%enableServerAuthDesc" />
 		
+		<AD id="server.crl.path" name="%serverCrlPath" description="%serverCrlPathDesc"
+            type="String" cardinality="0" required="false" />
+
 		<AD id="keystore.type" 
 			name="%keystoreType"
 			type="String" 
