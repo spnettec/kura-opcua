@@ -129,6 +129,14 @@
 			<Option label="Basic256Sha256" value="3" />
 		</AD>
 		
+		<AD id="message.security.mode" name="%messageSecurityMode"
+			type="String" cardinality="0" required="false" default="Auto"
+			description="%messageSecurityModeDesc">
+			<Option label="Auto" value="Auto" />
+			<Option label="Sign" value="Sign" />
+			<Option label="SignAndEncrypt" value="SignAndEncrypt" />
+		</AD>
+
 		<AD id="username" 
 			name="%username"
 			type="String" 

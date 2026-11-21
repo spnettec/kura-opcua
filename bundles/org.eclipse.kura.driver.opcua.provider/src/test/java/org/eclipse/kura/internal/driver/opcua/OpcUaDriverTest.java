@@ -13,6 +13,8 @@
 package org.eclipse.kura.internal.driver.opcua;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -41,6 +43,7 @@ import org.eclipse.milo.opcua.sdk.client.OpcUaClient;
 import org.eclipse.milo.opcua.stack.core.encoding.DefaultEncodingContext;
 import org.eclipse.milo.opcua.stack.core.types.builtin.DataValue;
 import org.eclipse.milo.opcua.stack.core.StatusCodes;
+import org.eclipse.milo.opcua.stack.core.types.enumerated.MessageSecurityMode;
 import org.eclipse.milo.opcua.stack.core.types.builtin.StatusCode;
 import org.eclipse.milo.opcua.stack.core.types.builtin.Variant;
 import org.eclipse.milo.opcua.stack.core.types.enumerated.TimestampsToReturn;
@@ -49,6 +52,18 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 public class OpcUaDriverTest {
+    @Test
+    void selectionKeepsLegacyDiscoveryAndHonorsRequiredEncryption() {
+        var crypto = mock(CryptoService.class);
+        var legacy = new OpcUaOptions(Map.of(), crypto);
+        var encrypted = new OpcUaOptions(Map.of("message.security.mode", "SignAndEncrypt"), crypto);
+        var invalid = new OpcUaOptions(Map.of("message.security.mode", "unknown"), crypto);
+        for (var mode : MessageSecurityMode.values()) {
+            assertTrue(legacy.acceptsMessageSecurityMode(mode));
+            assertEquals(mode == MessageSecurityMode.SignAndEncrypt, encrypted.acceptsMessageSecurityMode(mode));
+            assertFalse(invalid.acceptsMessageSecurityMode(mode));
+        }
+    }
 
     @SuppressWarnings("unchecked")
     @Test

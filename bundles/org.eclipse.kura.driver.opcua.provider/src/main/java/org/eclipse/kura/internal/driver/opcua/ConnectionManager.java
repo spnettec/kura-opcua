@@ -218,7 +218,7 @@ public class ConnectionManager {
 
         List<EndpointDescription> endpoints = filterEndpoints(options, availableEndpoints);
 
-        dumpEndpoints("endpoint matches configuration", availableEndpoints);
+        dumpEndpoints("endpoint matches configuration", endpoints);
 
         if (endpoints.isEmpty()) {
             final CompletableFuture<OpcUaClient> result = new CompletableFuture<>();
@@ -256,6 +256,7 @@ public class ConnectionManager {
 
         return availableEndpoints.stream()
                 .filter(e -> e.getSecurityPolicyUri().equals(options.getSecurityPolicy().getUri()))
+                .filter(e -> options.acceptsMessageSecurityMode(e.getSecurityMode()))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
