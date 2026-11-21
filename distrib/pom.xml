@@ -58,6 +58,30 @@
             <artifactId>org.eclipse.kura.opcua.fsm</artifactId>
             <version>2.0.0-SNAPSHOT</version>
         </dependency>
+        <dependency>
+            <groupId>org.eclipse.kura</groupId>
+            <artifactId>org.eclipse.kura.opcua.milo.fragments</artifactId>
+            <version>2.0.0-SNAPSHOT</version>
+            <classifier>stack-core</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.kura</groupId>
+            <artifactId>org.eclipse.kura.opcua.milo.fragments</artifactId>
+            <version>2.0.0-SNAPSHOT</version>
+            <classifier>transport</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.kura</groupId>
+            <artifactId>org.eclipse.kura.opcua.milo.fragments</artifactId>
+            <version>2.0.0-SNAPSHOT</version>
+            <classifier>sdk-core</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.kura</groupId>
+            <artifactId>org.eclipse.kura.opcua.milo.fragments</artifactId>
+            <version>2.0.0-SNAPSHOT</version>
+            <classifier>sdk-client</classifier>
+        </dependency>
     </dependencies>
     <!-- Change this if your org is different -->
     <organization>
@@ -221,7 +245,7 @@
                             <goal>copy-dependencies</goal>
                         </goals>
                         <configuration>
-                            <includeArtifactIds>milo-sdk-client,milo-sdk-core,milo-stack-core,milo-transport,org.eclipse.kura.opcua.fsm</includeArtifactIds>
+                            <includeArtifactIds>milo-sdk-client,milo-sdk-core,milo-stack-core,milo-transport,org.eclipse.kura.opcua.fsm,org.eclipse.kura.opcua.milo.fragments</includeArtifactIds>
                             <excludeTypes>pom</excludeTypes>
                             <excludeClassifiers>sources,javadoc</excludeClassifiers>
                             <excludeTransitive>true</excludeTransitive>
