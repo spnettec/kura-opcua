@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.eclipse.kura.core.configuration.metatype.Tad;
+import org.eclipse.milo.opcua.stack.core.AttributeId;
 import org.eclipse.milo.opcua.stack.core.types.builtin.ByteString;
 import org.eclipse.milo.opcua.stack.core.types.builtin.NodeId;
 import org.eclipse.milo.opcua.stack.core.types.builtin.unsigned.UInteger;
@@ -35,6 +36,12 @@ public class OpcUaChannelDescriptorTest {
     private static final String NODE_ID_TYPE = "node.id.type";
     private static final String NODE_NAMESPACE_INDEX = "node.namespace.index";
     private static final String VARIABLE_TYPE = "opcua.type";
+
+    @Test
+    public void testDefaultAndExplicitAttributeId() {
+        assertEquals(AttributeId.Value, OpcUaChannelDescriptor.getAttributeId(Map.of()));
+        assertEquals(AttributeId.DisplayName, OpcUaChannelDescriptor.getAttributeId(Map.of("attribute", "DisplayName")));
+    }
 
     @Test
     public void testGetDescriptor() {

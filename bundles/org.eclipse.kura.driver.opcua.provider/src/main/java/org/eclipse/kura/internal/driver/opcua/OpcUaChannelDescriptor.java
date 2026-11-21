@@ -211,11 +211,11 @@ public final class OpcUaChannelDescriptor implements ChannelDescriptor {
     }
 
     public static AttributeId getAttributeId(Map<String, Object> properties) {
-        Object attributeId = properties.get(ATTRIBUTE_PROP_NAME).toString();
+        Object attributeId = properties.get(ATTRIBUTE_PROP_NAME);
         if (attributeId == null) {
             return AttributeId.Value;
         }
-        return AttributeId.valueOf((String) attributeId);
+        return AttributeId.valueOf(attributeId.toString());
     }
 
     public static double getSamplingInterval(Map<String, Object> properties) {
