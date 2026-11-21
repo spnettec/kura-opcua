@@ -34,51 +34,31 @@
              monorepo kura-core.deb). Drop at level 6 so they resolve before
              the driver bundle at 6s. -->
         <dependency>
-            <groupId>org.eclipse.milo</groupId>
-            <artifactId>milo-sdk-client</artifactId>
-            <version>${org.eclipse.milo.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.eclipse.milo</groupId>
-            <artifactId>milo-sdk-core</artifactId>
-            <version>${org.eclipse.milo.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.eclipse.milo</groupId>
-            <artifactId>milo-stack-core</artifactId>
-            <version>${org.eclipse.milo.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.eclipse.milo</groupId>
-            <artifactId>milo-transport</artifactId>
-            <version>${org.eclipse.milo.version}</version>
-        </dependency>
-        <dependency>
             <groupId>org.eclipse.kura</groupId>
             <artifactId>org.eclipse.kura.opcua.fsm</artifactId>
             <version>2.0.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>org.eclipse.kura</groupId>
-            <artifactId>org.eclipse.kura.opcua.milo.fragments</artifactId>
+            <artifactId>org.eclipse.kura.opcua.milo.runtime</artifactId>
             <version>2.0.0-SNAPSHOT</version>
             <classifier>stack-core</classifier>
         </dependency>
         <dependency>
             <groupId>org.eclipse.kura</groupId>
-            <artifactId>org.eclipse.kura.opcua.milo.fragments</artifactId>
+            <artifactId>org.eclipse.kura.opcua.milo.runtime</artifactId>
             <version>2.0.0-SNAPSHOT</version>
             <classifier>transport</classifier>
         </dependency>
         <dependency>
             <groupId>org.eclipse.kura</groupId>
-            <artifactId>org.eclipse.kura.opcua.milo.fragments</artifactId>
+            <artifactId>org.eclipse.kura.opcua.milo.runtime</artifactId>
             <version>2.0.0-SNAPSHOT</version>
             <classifier>sdk-core</classifier>
         </dependency>
         <dependency>
             <groupId>org.eclipse.kura</groupId>
-            <artifactId>org.eclipse.kura.opcua.milo.fragments</artifactId>
+            <artifactId>org.eclipse.kura.opcua.milo.runtime</artifactId>
             <version>2.0.0-SNAPSHOT</version>
             <classifier>sdk-client</classifier>
         </dependency>
@@ -98,10 +78,6 @@
         <addon.installation.dir.level6>/opt/eclipse/kura/siblings/opcua/6</addon.installation.dir.level6>
         <!-- name of the JAR produced in bundles/target -->
         <jar.name>org.eclipse.kura.driver.opcua.provider-2.0.0-SNAPSHOT.jar</jar.name>
-        <!-- Milo + digitalpetri versions (mirror target-platform/pom.xml). -->
-        <org.eclipse.milo.version>1.1.2</org.eclipse.milo.version>
-        <com.digitalpetri.strict-machine.version>1.0.0</com.digitalpetri.strict-machine.version>
-        <com.digitalpetri.channel-fsm.version>1.0.2</com.digitalpetri.channel-fsm.version>
         <!--
             Available DEB architectures:
             all, amd64, arm64
@@ -245,11 +221,11 @@
                             <goal>copy-dependencies</goal>
                         </goals>
                         <configuration>
-                            <includeArtifactIds>milo-sdk-client,milo-sdk-core,milo-stack-core,milo-transport,org.eclipse.kura.opcua.fsm,org.eclipse.kura.opcua.milo.fragments</includeArtifactIds>
+                            <includeArtifactIds>org.eclipse.kura.opcua.fsm,org.eclipse.kura.opcua.milo.runtime</includeArtifactIds>
                             <excludeTypes>pom</excludeTypes>
                             <excludeClassifiers>sources,javadoc</excludeClassifiers>
                             <excludeTransitive>true</excludeTransitive>
-                            <outputDirectory>${project.build.directory}/plugins_6</outputDirectory>
+                            <outputDirectory>${project.build.directory}/plugins_6_wired</outputDirectory>
                         </configuration>
                     </execution>
                 </executions>
@@ -291,7 +267,7 @@
                                     </mapper>
                                 </data>
                                 <data>
-                                    <src>${project.build.directory}/plugins_6</src>
+                                    <src>${project.build.directory}/plugins_6_wired</src>
                                     <type>directory</type>
                                     <mapper>
                                         <type>perm</type>
