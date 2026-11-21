@@ -18,17 +18,9 @@
     <version>2.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Kura OPC-UA PDE Deps</name>
-    <!-- Eclipse-IDE-only delta: developers add this pom as a Maven Artifact
-         Target Entry on top of the monorepo target so org.eclipse.milo.*
-         and com.digitalpetri.* imports resolve. The Tycho build resolves
-         these via target-definition/kura-opcua.target instead.
-
-         These are p2.osgi.bundle GAVs produced by kura-opcua/target-platform
-         (reficio wraps the non-OSGi maven jars into OSGi bundles, then
-         install-to-m2.sh stages them under ~/.m2/p2/osgi/bundle/).
-         One-time setup per fresh ~/.m2:
-             mvn -f kura-opcua/target-platform/pom.xml install
-    -->
+    <!-- The target definition and Eclipse Maven target entry share this dependency list.
+         The sibling target-platform build supplies DigitalPetri. The sibling reactor
+         installs the revised Milo host bundles and this target entry. -->
     <dependencies>
         <dependency>
             <groupId>p2.osgi.bundle</groupId>
