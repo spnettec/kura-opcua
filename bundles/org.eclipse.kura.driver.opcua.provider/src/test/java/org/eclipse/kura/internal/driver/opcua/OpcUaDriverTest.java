@@ -37,10 +37,10 @@ import org.eclipse.kura.driver.Driver.ConnectionException;
 import org.eclipse.kura.driver.PreparedRead;
 import org.eclipse.kura.type.DataType;
 import org.eclipse.kura.type.TypedValue;
-import org.eclipse.milo.opcua.sdk.client.AddressSpace;
 import org.eclipse.milo.opcua.sdk.client.OpcUaClient;
 import org.eclipse.milo.opcua.stack.core.encoding.DefaultEncodingContext;
 import org.eclipse.milo.opcua.stack.core.types.builtin.DataValue;
+import org.eclipse.milo.opcua.stack.core.StatusCodes;
 import org.eclipse.milo.opcua.stack.core.types.builtin.StatusCode;
 import org.eclipse.milo.opcua.stack.core.types.builtin.Variant;
 import org.eclipse.milo.opcua.stack.core.types.enumerated.TimestampsToReturn;
@@ -155,8 +155,10 @@ public class OpcUaDriverTest {
 
         TestUtil.setFieldValue(svc, "connectionManager", Optional.of(manager));
 
-        AddressSpace asMock = mock(AddressSpace.class);
-        when(clientMock.getAddressSpace()).thenReturn(asMock);
+        ReadResponse response = mock(ReadResponse.class);
+        when(response.getResults()).thenReturn(new DataValue[] { new DataValue(StatusCodes.Bad_NodeIdUnknown) });
+        when(clientMock.readAsync(Mockito.eq(0.0), Mockito.eq(TimestampsToReturn.Both), any()))
+                .thenReturn(CompletableFuture.completedFuture(response));
 
         List<ChannelRecord> records = new ArrayList<>();
         ChannelRecord record = ChannelRecord.createReadRecord("ch1", DataType.BOOLEAN);
