@@ -19,8 +19,10 @@ import static org.eclipse.kura.internal.driver.opcua.Utils.runSafe;
 
 import java.security.KeyPair;
 import java.security.KeyStore.PrivateKeyEntry;
+import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -316,7 +318,10 @@ public class ConnectionManager {
                     final KeyPair clientKeyPair = new KeyPair(certificate.getPublicKey(),
                             privateKeyEntry.get().getPrivateKey());
 
-                    clientConfigBuilder = clientConfigBuilder.setCertificate(certificate).setKeyPair(clientKeyPair);
+                    final Certificate[] chain = privateKeyEntry.get().getCertificateChain();
+                    clientConfigBuilder = clientConfigBuilder.setCertificate(certificate)
+                            .setCertificateChain(Arrays.copyOf(chain, chain.length, X509Certificate[].class))
+                            .setKeyPair(clientKeyPair);
                 }
 
             }
