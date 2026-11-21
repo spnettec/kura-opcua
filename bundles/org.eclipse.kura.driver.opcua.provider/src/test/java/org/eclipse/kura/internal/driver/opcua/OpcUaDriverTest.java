@@ -65,6 +65,15 @@ public class OpcUaDriverTest {
         }
     }
 
+    @Test
+    void serverRevocationChecksRequireASignedChannelEvenInAutoMode() {
+        var options = new OpcUaOptions(Map.of("server.crl.path", "/srv/ua/issuer.crl"), mock(CryptoService.class));
+        for (var mode : MessageSecurityMode.values()) {
+            assertEquals(mode == MessageSecurityMode.Sign || mode == MessageSecurityMode.SignAndEncrypt,
+                    options.acceptsMessageSecurityMode(mode));
+        }
+    }
+
     @SuppressWarnings("unchecked")
     @Test
     public void testGetTypedValue() throws Throwable {

@@ -66,6 +66,10 @@ class ServerCrlValidatorTest {
         var crl = new X509v2CRLBuilder(new X500Name(name.getName()), Date.from(now.minusSeconds(30)));
         crl.setNextUpdate(Date.from(now.plusSeconds(900)));
         var signer = new JcaContentSignerBuilder("SHA256withRSA");
+        Files.writeString(file, "incomplete CRL");
+        assertThrows(UaException.class, () -> validator.validateCertificateChain(chain, null, null));
+        Files.write(file, crl.build(signer.build(keys.generateKeyPair().getPrivate())).getEncoded());
+        assertThrows(UaException.class, () -> validator.validateCertificateChain(chain, null, null));
         Files.write(file, crl.build(signer.build(ca.getPrivate())).getEncoded());
         validator.validateCertificateChain(chain, null, null);
         crl.addCRLEntry(leaf.getSerialNumber(), Date.from(now.minusSeconds(5)), 1);
