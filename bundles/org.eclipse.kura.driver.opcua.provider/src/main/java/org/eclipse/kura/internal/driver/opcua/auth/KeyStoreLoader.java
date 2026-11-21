@@ -76,6 +76,9 @@ public class KeyStoreLoader {
             };
         } else {
             final var trust = new TrustListManagerImpl(keyStore);
+            if (!crlPath.isEmpty()) {
+                this.privateKeyEntry.ifPresent(identity -> trust.addIntermediateIssuers(identity.getCertificateChain()));
+            }
             final var validator = new DefaultClientCertificateValidator(trust, OPTIONAL_CHECKS,
                     new MemoryCertificateQuarantine());
             this.certificateValidator = crlPath.isEmpty() ? validator

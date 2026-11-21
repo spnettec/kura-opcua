@@ -12,6 +12,7 @@
  */
 package org.eclipse.kura.internal.driver.opcua.auth;
 
+import static org.eclipse.milo.opcua.stack.core.util.validation.CertificateValidationUtil.buildTrustedCertPath;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -71,6 +72,33 @@ class ServerCrlValidatorTest {
         Files.write(file, crl.build(signer.build(ca.getPrivate())).getEncoded());
         var failure = assertThrows(UaException.class, () -> validator.validateCertificateChain(chain, null, null));
         assertEquals(StatusCodes.Bad_CertificateRevoked, failure.getStatusCode().getValue());
+    }
+
+    @Test
+    void localIdentityIntermediatesCannotGrantTrust() throws Exception {
+        Instant now = Instant.now();
+        var keys = KeyPairGenerator.getInstance("RSA");
+        var rootKey = keys.generateKeyPair();
+        var intermediateKey = keys.generateKeyPair();
+        var rootName = new X500Principal("CN=Root");
+        var issuerName = new X500Principal("CN=Intermediate");
+        var root = cert(now, rootName, rootName, rootKey, rootKey, 1, true);
+        var intermediate = cert(now, issuerName, rootName, intermediateKey, rootKey, 2, true);
+        var leaf = cert(now, new X500Principal("CN=Peer"), issuerName, keys.generateKeyPair(), intermediateKey, 3, false);
+        var other = cert(now, new X500Principal("CN=Other"), issuerName, keys.generateKeyPair(), intermediateKey, 4, false);
+        var store = KeyStore.getInstance("PKCS12");
+        store.load(null, null);
+        store.setCertificateEntry("peer", leaf);
+        var trust = new TrustListManagerImpl(store);
+        trust.addIntermediateIssuers(new X509Certificate[] {other, intermediate, root});
+        assertEquals(List.of(leaf), trust.getTrustedCertificates());
+        assertEquals(List.of(intermediate), trust.getIssuerCertificates());
+        assertThrows(UaException.class, () -> buildTrustedCertPath(List.of(leaf),
+                trust.getTrustedCertificates(), trust.getIssuerCertificates()));
+        trust.addIssuerCertificate(root);
+        buildTrustedCertPath(List.of(leaf), trust.getTrustedCertificates(), trust.getIssuerCertificates());
+        assertThrows(UaException.class, () -> buildTrustedCertPath(List.of(other),
+                trust.getTrustedCertificates(), trust.getIssuerCertificates()));
     }
 
     private static X509Certificate cert(Instant now, X500Principal subject, X500Principal issuer, KeyPair pair,

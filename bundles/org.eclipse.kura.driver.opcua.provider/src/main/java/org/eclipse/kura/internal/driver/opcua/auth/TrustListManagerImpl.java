@@ -15,6 +15,7 @@ package org.eclipse.kura.internal.driver.opcua.auth;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.PublicKey;
+import java.security.cert.Certificate;
 import java.security.cert.X509CRL;
 import java.security.cert.X509Certificate;
 import java.util.Enumeration;
@@ -69,6 +70,17 @@ public class TrustListManagerImpl implements TrustListManager {
         this.trustedCertificates.addAll(trustedCerts);
         this.issuerCertificates.addAll(issuerCerts);
 
+    }
+
+    // A server can return only its leaf at CreateSession. The selected identity can
+    // supply intermediate path-building material, but never a trust anchor or a trusted peer.
+    void addIntermediateIssuers(Certificate[] chain) {
+        for (int i = 1; i < chain.length; i++) {
+            if (chain[i] instanceof X509Certificate issuer && issuer.getBasicConstraints() >= 0
+                    && !issuer.getSubjectX500Principal().equals(issuer.getIssuerX500Principal())) {
+                addIssuerCertificate(issuer);
+            }
+        }
     }
 
     private static boolean isSelfSigned(final X509Certificate cert) {
