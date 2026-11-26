@@ -13,7 +13,9 @@
 package org.eclipse.kura.internal.driver.opcua.auth;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.KeyStore;
 import java.security.KeyStore.Entry;
@@ -44,9 +46,18 @@ public class KeyStoreLoader {
             final char[] keyStorePassword, final String clientAlias, final boolean authenticateServer)
             throws NoSuchAlgorithmException, UnrecoverableEntryException, KeyStoreException, CertificateException,
             IOException {
+        this(keyStorePath, keyStoreType, keyStorePassword, clientAlias, authenticateServer, "");
+    }
+
+    public KeyStoreLoader(final String keyStorePath, final String keyStoreType,
+            final char[] keyStorePassword, final String clientAlias, final boolean authenticateServer, final String crlPath)
+            throws NoSuchAlgorithmException, UnrecoverableEntryException, KeyStoreException, CertificateException,
+            IOException {
 
         final KeyStore keyStore = KeyStore.getInstance(keyStoreType);
-        keyStore.load(Files.newInputStream(Paths.get(keyStorePath)), keyStorePassword);
+        try (InputStream input = Files.newInputStream(Paths.get(keyStorePath))) {
+            keyStore.load(input, keyStorePassword);
+        }
 
         final Entry entry = keyStore.getEntry(clientAlias, new PasswordProtection(keyStorePassword));
 
@@ -56,13 +67,22 @@ public class KeyStoreLoader {
             this.privateKeyEntry = Optional.empty();
         }
 
+        if (!crlPath.isEmpty() && !authenticateServer) {
+            throw new CertificateException("OPC UA server CRLs require server authentication");
+        }
         if (!authenticateServer) {
             this.certificateValidator = (chain, applicationUri, hostnames) -> {
                 // accept all
             };
         } else {
-            this.certificateValidator = new DefaultClientCertificateValidator(new TrustListManagerImpl(keyStore),
-                    OPTIONAL_CHECKS, new MemoryCertificateQuarantine());
+            final var trust = new TrustListManagerImpl(keyStore);
+            if (!crlPath.isEmpty()) {
+                this.privateKeyEntry.ifPresent(identity -> trust.addIntermediateIssuers(identity.getCertificateChain()));
+            }
+            final var validator = new DefaultClientCertificateValidator(trust, OPTIONAL_CHECKS,
+                    new MemoryCertificateQuarantine());
+            this.certificateValidator = crlPath.isEmpty() ? validator
+                    : new ServerCrlValidator(validator, trust, Path.of(crlPath));
         }
     }
 

@@ -19,8 +19,10 @@ import static org.eclipse.kura.internal.driver.opcua.Utils.runSafe;
 
 import java.security.KeyPair;
 import java.security.KeyStore.PrivateKeyEntry;
+import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -218,7 +220,7 @@ public class ConnectionManager {
 
         List<EndpointDescription> endpoints = filterEndpoints(options, availableEndpoints);
 
-        dumpEndpoints("endpoint matches configuration", availableEndpoints);
+        dumpEndpoints("endpoint matches configuration", endpoints);
 
         if (endpoints.isEmpty()) {
             final CompletableFuture<OpcUaClient> result = new CompletableFuture<>();
@@ -239,8 +241,11 @@ public class ConnectionManager {
         try {
             keyStoreLoader = Optional.of(new KeyStoreLoader(options.getKeyStorePath(), options.getKeystoreType(),
                     options.getKeystorePassword(), options.getKeystoreClientAlias(),
-                    options.isServerAuthenticationEnabled()));
+                    options.isServerAuthenticationEnabled(), options.getServerCrlPath()));
         } catch (final Exception e) {
+            if (options.isServerAuthenticationEnabled() || !options.getServerCrlPath().isEmpty()) {
+                return CompletableFuture.failedFuture(e);
+            }
             logger.warn("Failed to load certificates");
             logger.debug("Failed to load certificates", e);
             keyStoreLoader = Optional.empty();
@@ -256,6 +261,7 @@ public class ConnectionManager {
 
         return availableEndpoints.stream()
                 .filter(e -> e.getSecurityPolicyUri().equals(options.getSecurityPolicy().getUri()))
+                .filter(e -> options.acceptsMessageSecurityMode(e.getSecurityMode()))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
@@ -315,7 +321,10 @@ public class ConnectionManager {
                     final KeyPair clientKeyPair = new KeyPair(certificate.getPublicKey(),
                             privateKeyEntry.get().getPrivateKey());
 
-                    clientConfigBuilder = clientConfigBuilder.setCertificate(certificate).setKeyPair(clientKeyPair);
+                    final Certificate[] chain = privateKeyEntry.get().getCertificateChain();
+                    clientConfigBuilder = clientConfigBuilder.setCertificate(certificate)
+                            .setCertificateChain(Arrays.copyOf(chain, chain.length, X509Certificate[].class))
+                            .setKeyPair(clientKeyPair);
                 }
 
             }

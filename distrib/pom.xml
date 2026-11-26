@@ -34,29 +34,33 @@
              monorepo kura-core.deb). Drop at level 6 so they resolve before
              the driver bundle at 6s. -->
         <dependency>
-            <groupId>org.eclipse.milo</groupId>
-            <artifactId>milo-sdk-client</artifactId>
-            <version>${org.eclipse.milo.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.eclipse.milo</groupId>
-            <artifactId>milo-sdk-core</artifactId>
-            <version>${org.eclipse.milo.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.eclipse.milo</groupId>
-            <artifactId>milo-stack-core</artifactId>
-            <version>${org.eclipse.milo.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.eclipse.milo</groupId>
-            <artifactId>milo-transport</artifactId>
-            <version>${org.eclipse.milo.version}</version>
-        </dependency>
-        <dependency>
             <groupId>org.eclipse.kura</groupId>
             <artifactId>org.eclipse.kura.opcua.fsm</artifactId>
             <version>2.0.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.kura</groupId>
+            <artifactId>org.eclipse.kura.opcua.milo.runtime</artifactId>
+            <version>2.0.0-SNAPSHOT</version>
+            <classifier>stack-core</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.kura</groupId>
+            <artifactId>org.eclipse.kura.opcua.milo.runtime</artifactId>
+            <version>2.0.0-SNAPSHOT</version>
+            <classifier>transport</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.kura</groupId>
+            <artifactId>org.eclipse.kura.opcua.milo.runtime</artifactId>
+            <version>2.0.0-SNAPSHOT</version>
+            <classifier>sdk-core</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.kura</groupId>
+            <artifactId>org.eclipse.kura.opcua.milo.runtime</artifactId>
+            <version>2.0.0-SNAPSHOT</version>
+            <classifier>sdk-client</classifier>
         </dependency>
     </dependencies>
     <!-- Change this if your org is different -->
@@ -74,10 +78,6 @@
         <addon.installation.dir.level6>/opt/eclipse/kura/siblings/opcua/6</addon.installation.dir.level6>
         <!-- name of the JAR produced in bundles/target -->
         <jar.name>org.eclipse.kura.driver.opcua.provider-2.0.0-SNAPSHOT.jar</jar.name>
-        <!-- Milo + digitalpetri versions (mirror target-platform/pom.xml). -->
-        <org.eclipse.milo.version>1.1.2</org.eclipse.milo.version>
-        <com.digitalpetri.strict-machine.version>1.0.0</com.digitalpetri.strict-machine.version>
-        <com.digitalpetri.channel-fsm.version>1.0.2</com.digitalpetri.channel-fsm.version>
         <!--
             Available DEB architectures:
             all, amd64, arm64
@@ -104,7 +104,7 @@
             <properties>
                 <maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
                 <package.snapshot>git${maven.build.timestamp}.${git.commit.id.abbrev}</package.snapshot>
-                <package.version>${release.version}~${package.snapshot}</package.version>
+                <package.version>${release.version}+api2~${package.snapshot}</package.version>
                 <package.revision>1</package.revision>
             </properties>
         </profile>
@@ -117,7 +117,7 @@
                 </property>
             </activation>
             <properties>
-                <package.version>${release.version}</package.version>
+                <package.version>${release.version}+api2</package.version>
                 <package.revision>1</package.revision>
             </properties>
             <build>
@@ -170,28 +170,31 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- Responsible for retrieving the short git commit (defaults to length 7) -->
+            <!-- Read the HEAD belonging to this checkout, including linked worktrees. -->
             <plugin>
-                <groupId>io.github.git-commit-id</groupId>
-                <artifactId>git-commit-id-maven-plugin</artifactId>
-                <version>9.0.1</version>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
                 <executions>
                     <execution>
-                        <id>get-the-git-infos</id>
-                        <goals>
-                            <goal>revision</goal>
-                        </goals>
+                        <id>read-package-git-head</id>
                         <phase>initialize</phase>
+                        <goals><goal>run</goal></goals>
+                        <configuration>
+                            <exportAntProperties>true</exportAntProperties>
+                            <target>
+                                <exec executable="git" dir="${project.basedir}" newenvironment="true"
+                                      failonerror="true" outputproperty="git.commit.id.abbrev">
+                                    <env key="PATH" value="${env.PATH}"/>
+                                    <arg value="rev-parse"/>
+                                    <arg value="--short=7"/>
+                                    <arg value="--verify"/>
+                                    <arg value="HEAD"/>
+                                </exec>
+                            </target>
+                        </configuration>
                     </execution>
                 </executions>
-                <configuration>
-                    <injectAllReactorProjects>true</injectAllReactorProjects>
-                    <generateGitPropertiesFile>false</generateGitPropertiesFile>
-                    <skipPoms>false</skipPoms>
-                    <includeOnlyProperties>
-                        <includeOnlyProperty>^git.commit.id.abbrev$</includeOnlyProperty>
-                    </includeOnlyProperties>
-                </configuration>
             </plugin>
             <!-- Responsible for copying the dependencies into a known location -->
             <plugin>
@@ -218,11 +221,11 @@
                             <goal>copy-dependencies</goal>
                         </goals>
                         <configuration>
-                            <includeArtifactIds>milo-sdk-client,milo-sdk-core,milo-stack-core,milo-transport,org.eclipse.kura.opcua.fsm</includeArtifactIds>
+                            <includeArtifactIds>org.eclipse.kura.opcua.fsm,org.eclipse.kura.opcua.milo.runtime</includeArtifactIds>
                             <excludeTypes>pom</excludeTypes>
                             <excludeClassifiers>sources,javadoc</excludeClassifiers>
                             <excludeTransitive>true</excludeTransitive>
-                            <outputDirectory>${project.build.directory}/plugins_6</outputDirectory>
+                            <outputDirectory>${project.build.directory}/plugins_6_wired</outputDirectory>
                         </configuration>
                     </execution>
                 </executions>
@@ -230,7 +233,7 @@
             <plugin>
                 <groupId>org.vafer</groupId>
                 <artifactId>jdeb</artifactId>
-                <version>1.12</version>
+                <version>1.14</version>
                 <executions>
                     <execution>
                         <id>generate-deb</id>
@@ -258,31 +261,42 @@
                                     <mapper>
                                         <type>perm</type>
                                         <prefix>${addon.installation.dir}</prefix>
-                                        <user>kurad</user>
-                                        <group>kurad</group>
-                                        <filemode>600</filemode>
+                                        <user>root</user>
+                                        <group>root</group>
+                                        <filemode>644</filemode>
                                     </mapper>
                                 </data>
                                 <data>
-                                    <src>${project.build.directory}/plugins_6</src>
+                                    <src>${project.build.directory}/plugins_6_wired</src>
                                     <type>directory</type>
                                     <mapper>
                                         <type>perm</type>
                                         <prefix>${addon.installation.dir.level6}</prefix>
-                                        <user>kurad</user>
-                                        <group>kurad</group>
-                                        <filemode>600</filemode>
+                                        <user>root</user>
+                                        <group>root</group>
+                                        <filemode>644</filemode>
                                     </mapper>
                                 </data>
-                                <!-- .data scripts for postinst/postrm -->
+                                <!-- Root-owned installer code; runtime .data is preserved -->
                                 <data>
                                     <src>${project.basedir}/src/main/resources/scripts/kura_opcua_install.sh</src>
                                     <type>file</type>
                                     <mapper>
                                         <type>perm</type>
-                                        <prefix>/opt/eclipse/kura/.data</prefix>
-                                        <user>kurad</user>
-                                        <group>kurad</group>
+                                        <prefix>/opt/eclipse/kura/libexec/addons/opcua</prefix>
+                                        <user>root</user>
+                                        <group>root</group>
+                                        <filemode>755</filemode>
+                                    </mapper>
+                                </data>
+                                <data>
+                                    <src>${project.basedir}/src/main/resources/scripts/sibling_registry.sh</src>
+                                    <type>file</type>
+                                    <mapper>
+                                        <type>perm</type>
+                                        <prefix>/opt/eclipse/kura/libexec/addons/opcua</prefix>
+                                        <user>root</user>
+                                        <group>root</group>
                                         <filemode>755</filemode>
                                     </mapper>
                                 </data>
@@ -291,9 +305,9 @@
                                     <type>file</type>
                                     <mapper>
                                         <type>perm</type>
-                                        <prefix>/opt/eclipse/kura/.data</prefix>
-                                        <user>kurad</user>
-                                        <group>kurad</group>
+                                        <prefix>/opt/eclipse/kura/libexec/addons/opcua</prefix>
+                                        <user>root</user>
+                                        <group>root</group>
                                         <filemode>755</filemode>
                                     </mapper>
                                 </data>

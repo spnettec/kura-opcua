@@ -25,14 +25,11 @@
                 bouncycastle, jakarta, etc.) — produced by the monorepo's
                 target-platform/p2-repo-{equinox,extra,common} reficio, parked in
                 ~/.m2 under p2.osgi.bundle/* by install-to-m2.sh.
-              - p2.osgi.bundle:org.eclipse.milo.* + com.digitalpetri.* — opcua-
-                exclusive bundles produced by THIS sibling's target-platform reficio.
+              - kura-opcua-pde-deps supplies the four revised Milo bundles used by the
+                distribution and the two DigitalPetri bundles from the sibling P2 build.
 
-            Setup (once per fresh ~/.m2):
-                mvn -f kura/target-platform/pom.xml install
-                mvn -f kura-opcua/target-platform/pom.xml install
-            then any kura-opcua reactor build resolves on any machine with no
-            hardcoded paths.
+            After installing the monorepo and sibling target-platform dependencies,
+            install the kura-opcua reactor into the same Maven repository.
         -->
         <location includeDependencyDepth="direct" includeDependencyScopes="compile,test"
             missingManifest="ignore" type="Maven">
@@ -53,34 +50,10 @@
 
                 <!-- opcua-exclusive bundles (sibling reficio output). -->
                 <dependency>
-                    <groupId>p2.osgi.bundle</groupId>
-                    <artifactId>org.eclipse.milo.sdk-client</artifactId>
-                    <version>1.1.2</version>
-                </dependency>
-                <dependency>
-                    <groupId>p2.osgi.bundle</groupId>
-                    <artifactId>org.eclipse.milo.sdk-core</artifactId>
-                    <version>1.1.2</version>
-                </dependency>
-                <dependency>
-                    <groupId>p2.osgi.bundle</groupId>
-                    <artifactId>org.eclipse.milo.stack-core</artifactId>
-                    <version>1.1.2</version>
-                </dependency>
-                <dependency>
-                    <groupId>p2.osgi.bundle</groupId>
-                    <artifactId>org.eclipse.milo.transport</artifactId>
-                    <version>1.1.2</version>
-                </dependency>
-                <dependency>
-                    <groupId>p2.osgi.bundle</groupId>
-                    <artifactId>com.digitalpetri.fsm.strict-machine</artifactId>
-                    <version>1.0.0</version>
-                </dependency>
-                <dependency>
-                    <groupId>p2.osgi.bundle</groupId>
-                    <artifactId>com.digitalpetri.netty.channel-fsm</artifactId>
-                    <version>1.0.2</version>
+                    <groupId>org.eclipse.kura</groupId>
+                    <artifactId>kura-opcua-pde-deps</artifactId>
+                    <version>2.0.0-SNAPSHOT</version>
+                    <type>pom</type>
                 </dependency>
             </dependencies>
 

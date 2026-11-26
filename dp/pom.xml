@@ -33,27 +33,7 @@
             <artifactId>org.eclipse.kura.driver.opcua.provider</artifactId>
             <version>2.0.0-SNAPSHOT</version>
         </dependency>
-        <!-- Reficio-wrapped Milo client stack (installed to ~/.m2 by target-platform/install-to-m2.sh) -->
-        <dependency>
-            <groupId>p2.osgi.bundle</groupId>
-            <artifactId>org.eclipse.milo.sdk-client</artifactId>
-            <version>1.1.2</version>
-        </dependency>
-        <dependency>
-            <groupId>p2.osgi.bundle</groupId>
-            <artifactId>org.eclipse.milo.sdk-core</artifactId>
-            <version>1.1.2</version>
-        </dependency>
-        <dependency>
-            <groupId>p2.osgi.bundle</groupId>
-            <artifactId>org.eclipse.milo.stack-core</artifactId>
-            <version>1.1.2</version>
-        </dependency>
-        <dependency>
-            <groupId>p2.osgi.bundle</groupId>
-            <artifactId>org.eclipse.milo.transport</artifactId>
-            <version>1.1.2</version>
-        </dependency>
+        <!-- DigitalPetri bundles from the sibling target-platform build -->
         <dependency>
             <groupId>p2.osgi.bundle</groupId>
             <artifactId>com.digitalpetri.fsm.strict-machine</artifactId>
@@ -63,6 +43,30 @@
             <groupId>p2.osgi.bundle</groupId>
             <artifactId>com.digitalpetri.netty.channel-fsm</artifactId>
             <version>1.0.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.kura</groupId>
+            <artifactId>org.eclipse.kura.opcua.milo.runtime</artifactId>
+            <version>2.0.0-SNAPSHOT</version>
+            <classifier>stack-core</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.kura</groupId>
+            <artifactId>org.eclipse.kura.opcua.milo.runtime</artifactId>
+            <version>2.0.0-SNAPSHOT</version>
+            <classifier>transport</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.kura</groupId>
+            <artifactId>org.eclipse.kura.opcua.milo.runtime</artifactId>
+            <version>2.0.0-SNAPSHOT</version>
+            <classifier>sdk-core</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.kura</groupId>
+            <artifactId>org.eclipse.kura.opcua.milo.runtime</artifactId>
+            <version>2.0.0-SNAPSHOT</version>
+            <classifier>sdk-client</classifier>
         </dependency>
     </dependencies>
     <build>

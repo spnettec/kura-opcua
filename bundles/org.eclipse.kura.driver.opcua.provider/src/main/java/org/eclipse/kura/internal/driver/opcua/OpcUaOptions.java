@@ -30,6 +30,7 @@ import org.eclipse.milo.opcua.sdk.client.identity.AnonymousProvider;
 import org.eclipse.milo.opcua.sdk.client.identity.IdentityProvider;
 import org.eclipse.milo.opcua.sdk.client.identity.UsernameProvider;
 import org.eclipse.milo.opcua.stack.core.security.SecurityPolicy;
+import org.eclipse.milo.opcua.stack.core.types.enumerated.MessageSecurityMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -164,6 +165,22 @@ final class OpcUaOptions {
 
         this.properties = properties;
         this.cryptoService = cryptoService;
+    }
+
+    boolean acceptsMessageSecurityMode(final MessageSecurityMode mode) {
+        if (!getServerCrlPath().isEmpty() && mode != MessageSecurityMode.Sign
+                && mode != MessageSecurityMode.SignAndEncrypt) {
+            return false;
+        }
+        final Object configured = this.properties.get("message.security.mode");
+        return configured == null || "Auto".equals(configured)
+                || (mode == MessageSecurityMode.Sign || mode == MessageSecurityMode.SignAndEncrypt)
+                        && mode.name().equals(configured);
+    }
+
+    String getServerCrlPath() {
+        final Object path = this.properties.get("server.crl.path");
+        return path == null ? "" : path.toString().trim();
     }
 
     String getKeyStorePath() {
